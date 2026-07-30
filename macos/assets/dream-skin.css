@@ -1868,19 +1868,78 @@ html.codex-dream-skin[data-dream-skin-mode="qq2007"] .composer-surface-chrome bu
 
 html.codex-dream-skin[data-dream-skin-mode="qq2007"] .dream-skin-home {
   --thread-content-max-width: min(100%, 1100px) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
   background: #fff !important;
 }
-html.codex-dream-skin[data-dream-skin-mode="qq2007"] .dream-skin-home > div:first-child { padding-top: 0 !important; }
-html.codex-dream-skin[data-dream-skin-mode="qq2007"] .dream-skin-home > div:first-child > div:first-child {
+html.codex-dream-skin[data-dream-skin-mode="qq2007"] .dream-skin-home > div:first-child {
+  flex: 0 0 auto !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+html.codex-dream-skin[data-dream-skin-mode="qq2007"] .dream-skin-home > div:has(.composer-surface-chrome) {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  padding-top: 0 !important;
+  overflow: hidden !important;
+}
+html.codex-dream-skin[data-dream-skin-mode="qq2007"]
+  .dream-skin-home > div:has(.composer-surface-chrome) > div:first-child {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  align-items: center !important;
+  padding: 8px 14px !important;
+  overflow-y: auto !important;
+}
+html.codex-dream-skin[data-dream-skin-mode="qq2007"]
+  .dream-skin-home > div:has(.composer-surface-chrome) > div:last-child {
   flex: 0 0 auto !important;
   min-height: 0 !important;
 }
-html.codex-dream-skin[data-dream-skin-mode="qq2007"] .dream-skin-home > div:first-child > div:first-child > div:first-child {
-  display: none !important;
+html.codex-dream-skin[data-dream-skin-mode="qq2007"] .dream-skin-home [data-testid="home-icon"] {
+  display: flex !important;
 }
-html.codex-dream-skin[data-dream-skin-mode="qq2007"] .dream-skin-home [data-testid="home-icon"],
-html.codex-dream-skin[data-dream-skin-mode="qq2007"] .dream-skin-home [data-feature="game-source"],
-html.codex-dream-skin[data-dream-skin-mode="qq2007"] .dream-skin-home .group\/home-suggestions { display: none !important; }
+html.codex-dream-skin[data-dream-skin-mode="qq2007"] .dream-skin-home [data-feature="game-source"] {
+  color: var(--ds2007-text) !important;
+  font: 700 clamp(20px, 2.2vw, 30px)/1.25 Tahoma, "Microsoft YaHei", sans-serif !important;
+}
+html.codex-dream-skin[data-dream-skin-mode="qq2007"] .dream-skin-home [data-feature="game-source"]::after,
+html.codex-dream-skin[data-dream-skin-mode="qq2007"] .dream-skin-home [data-feature="game-source"] button::before {
+  content: none;
+}
+html.codex-dream-skin[data-dream-skin-mode="qq2007"] .dream-skin-home .group\/home-suggestions {
+  display: grid !important;
+  overflow: visible !important;
+}
+html.codex-dream-skin[data-dream-skin-mode="qq2007"] .dream-skin-home .group\/home-suggestions button {
+  min-height: 104px !important;
+  border: 1px solid var(--ds2007-panel-edge) !important;
+  border-radius: 2px !important;
+  background: linear-gradient(#fff, #edf7ff) !important;
+  box-shadow: inset 0 1px #fff, 0 1px 2px rgba(31, 78, 121, .16) !important;
+  color: var(--ds2007-text) !important;
+}
+html.codex-dream-skin[data-dream-skin-mode="qq2007"] .dream-skin-home .group\/home-suggestions button:hover {
+  transform: none !important;
+  background: var(--ds2007-selection-material) !important;
+  border-color: #d68a18 !important;
+}
+html.codex-dream-skin[data-dream-skin-mode="qq2007"] .dream-skin-home .group\/home-suggestions button svg {
+  color: var(--ds2007-blue) !important;
+}
+
+@media (max-height: 700px) {
+  html.codex-dream-skin[data-dream-skin-mode="qq2007"]
+    .dream-skin-home > div:has(.composer-surface-chrome) > div:first-child {
+    padding-block: 4px !important;
+  }
+  html.codex-dream-skin[data-dream-skin-mode="qq2007"] .dream-skin-home .group\/home-suggestions button {
+    min-height: 76px !important;
+  }
+}
 
 html.codex-dream-skin[data-dream-skin-mode="qq2007"] main.main-surface
   .pointer-events-none.absolute:has([data-slot="thread-summary-panel-section-actions"]) {

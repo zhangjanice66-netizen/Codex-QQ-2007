@@ -9,7 +9,7 @@ import { readImageMetadata } from "./image-metadata.mjs";
 const scriptPath = fileURLToPath(import.meta.url);
 const here = path.dirname(scriptPath);
 const root = path.resolve(here, "..");
-const SKIN_VERSION = "1.7.17";
+const SKIN_VERSION = "1.7.18";
 const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
 const CDP_ID_PATTERN = /^[A-Za-z0-9._-]{1,200}$/;
 const MAX_ART_BYTES = 16 * 1024 * 1024;
@@ -692,7 +692,8 @@ async function verifySession(session) {
     const suggestions = home?.querySelector('.group\\\\/home-suggestions') ?? null;
     const cardBoxes = suggestions ? [...suggestions.querySelectorAll('button')].map(box) : [];
     const visibleCards = cardBoxes.filter((item) => item?.visible);
-    const hero = box(home?.firstElementChild?.firstElementChild?.firstElementChild);
+    const homeIcon = box(home?.querySelector('[data-testid="home-icon"]'));
+    const homePrompt = box(home?.querySelector('[data-feature="game-source"]'));
     const projectButton = box(home?.querySelector('.group\\\\/project-selector > button'));
     const shellNode = document.querySelector('main.main-surface');
     const nativeHeaderNode = shellNode?.querySelector(':scope > header.app-header-tint') ?? null;
@@ -989,7 +990,8 @@ async function verifySession(session) {
       profileText: (document.querySelector('.ds2007-statusbar')?.textContent || '').replace(/\\s+/g, ' ').trim(),
       homeRoute: Boolean(homeRoute),
       homePresent: Boolean(home),
-      hero,
+      homeIcon,
+      homePrompt,
       cards: cardBoxes,
       visibleCardCount: visibleCards.length,
       projectButton,
@@ -1193,9 +1195,13 @@ async function verifySession(session) {
       result.composerControls.voice.y === result.composerControls.send?.y
     );
     const composerColumn = result.threadScroll?.visible ? result.threadScroll : result.shell;
+    const composerColumnPass = !result.composer?.visible || (result.homeRoute
+      ? result.composer.x >= result.shell.x - 1 &&
+        result.composer.x + result.composer.width <= result.shell.x + result.shell.width + 1
+      : Math.abs(result.composer.x - composerColumn.x) <= 1 &&
+        Math.abs(result.composer.width - composerColumn.width) <= 1);
     const composerPass = !qq2007Mode || !result.composer?.visible || (
-      Math.abs(result.composer.x - composerColumn.x) <= 1 &&
-      Math.abs(result.composer.width - composerColumn.width) <= 1 &&
+      composerColumnPass &&
       result.composer.y >= result.shell.y &&
       result.composer.y + result.composer.height <= (result.statusbar?.y ?? result.viewport.height) + 1 &&
       result.composer.height <= result.shell.height * 0.75 &&
@@ -1334,10 +1340,12 @@ async function verifySession(session) {
     const panelPass = !qq2007Mode || (Boolean(result.statusbar?.visible) &&
       result.sidebar.x + result.sidebar.width <= result.shell.x && composerPass && friendPass && framePass &&
       sidebarPass && conversationPass && result.visualPass);
-    // Project selector markup varies across Codex builds — soft requirement.
     const homePass = !result.homeRoute || (qq2007Mode
-      ? result.homePresent && !result.hero?.visible
-      : result.homePresent && result.hero?.visible && result.hero.width >= 280 && result.hero.height >= 120);
+      ? result.homePresent && result.homeIcon?.visible && result.homePrompt?.visible &&
+        result.visibleCardCount > 0 &&
+        result.composer?.visible && composerPass
+      : result.homePresent && result.homeIcon?.visible && result.homePrompt?.visible);
+    result.homePass = homePass;
     result.pass = Boolean(basePass && modePass && homePass && panelPass);
     result.softNotes = {
       projectButtonOptional: !result.projectButton?.visible,

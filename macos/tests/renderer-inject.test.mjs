@@ -9,6 +9,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const macosRoot = path.resolve(here, "..");
 const template = await fs.readFile(path.join(macosRoot, "assets", "renderer-inject.js"), "utf8");
 const css = await fs.readFile(path.join(macosRoot, "assets", "dream-skin.css"), "utf8");
+const injectorSource = await fs.readFile(path.join(macosRoot, "scripts", "injector.mjs"), "utf8");
 const iconSprite = await fs.readFile(path.join(macosRoot, "assets", "qq2007-icons.png"));
 
 assert.deepEqual(readImageMetadata(iconSprite, ".png"), {
@@ -428,8 +429,36 @@ assert.match(css, /data-dream-skin-mode="qq2007"[^,{]*\[data-markdown-copy="code
   "Native semantic Markdown code blocks should receive the recessed QQ2007 frame.");
 assert.match(css, /data-dream-skin-mode="qq2007"[^,{]*\[data-language\] pre[\s\S]{0,180}border:\s*1px solid #8ca6c2/,
   "Only language-marked code blocks should receive the recessed QQ2007 frame.");
-assert.match(css, /data-dream-skin-mode="qq2007"[^,{]*\.dream-skin-home[^}]*>[^{]*div:first-child\s*\{\s*display:\s*none !important;/,
-  "QQ2007 must remove the modern home hero rather than skinning it as a card.");
+assert.doesNotMatch(
+  css,
+  /data-dream-skin-mode="qq2007"[^,{]*\.dream-skin-home[^}]*>[^{]*div:first-child\s*\{\s*display:\s*none !important;/,
+  "QQ2007 must keep the native home hero visible so a fresh window is not blank.",
+);
+assert.doesNotMatch(
+  css,
+  /data-dream-skin-mode="qq2007"[^,{]*\.dream-skin-home[^}]*\.group\\\/home-suggestions\s*\{\s*display:\s*none !important;/,
+  "QQ2007 must keep the native home suggestions visible so users can start a task.",
+);
+assert.match(
+  css,
+  /data-dream-skin-mode="qq2007"[^,{]*\.dream-skin-home\s*>\s*div:has\(\.composer-surface-chrome\)\s*>\s*div:first-child\s*\{[^}]*min-height:\s*0 !important;[^}]*overflow-y:\s*auto !important;/s,
+  "The QQ2007 home content must shrink and scroll inside the live viewport instead of pushing the composer below it.",
+);
+assert.match(
+  css,
+  /data-dream-skin-mode="qq2007"[^,{]*\.dream-skin-home\s+\.group\\\/home-suggestions button\s*\{[^}]*border-radius:\s*2px !important;[\s\S]{0,700}button:hover\s*\{[^}]*var\(--ds2007-selection-material\)/s,
+  "Native home suggestions must retain their structure while adopting the QQ2007 visual style.",
+);
+assert.match(
+  injectorSource,
+  /const homePass = !result\.homeRoute \|\| \(qq2007Mode[\s\S]{0,300}result\.homeIcon\?\.visible[\s\S]{0,300}result\.homePrompt\?\.visible[\s\S]{0,300}result\.visibleCardCount > 0[\s\S]{0,300}result\.composer\?\.visible[\s\S]{0,300}composerPass/,
+  "Live home verification must reject a blank guide or an off-screen composer.",
+);
+assert.match(
+  injectorSource,
+  /const composerColumnPass = !result\.composer\?\.visible \|\| \(result\.homeRoute[\s\S]{0,320}result\.composer\.x \+ result\.composer\.width <= result\.shell\.x \+ result\.shell\.width \+ 1/,
+  "Home verification must accept the native inset composer only when it remains inside the central panel.",
+);
 
 assert.doesNotMatch(
   css,
